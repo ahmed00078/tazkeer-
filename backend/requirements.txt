@@ -1,0 +1,22 @@
+# FastAPI
+fastapi
+uvicorn
+python-multipart
+
+# Database
+sqlalchemy
+asyncpg
+aiosqlite
+psycopg2
+
+# Authentication
+python-jose[cryptography]
+bcrypt
+
+# Validation & Config
+pydantic-settings
+email-validator
+
+# Utils
+redis
+aiofiles

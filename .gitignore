@@ -1,0 +1,45 @@
+# Tazkeer+ - Git Ignore
+
+# Environment files with secrets - NEVER COMMIT!
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env.local
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Database
+*.db
+*.sqlite
+
+# Build
+.next/
+out/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# WhatsApp
+.wwebjs_auth/
+.wwebjs_cache/
