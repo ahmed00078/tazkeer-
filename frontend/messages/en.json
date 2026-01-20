@@ -37,7 +37,8 @@
         "registerTitle": "Create an account",
         "registerSubtitle": "Sign up to start using Tazkeer+",
         "invalidCredentials": "Invalid email or password",
-        "passwordMismatch": "Passwords do not match"
+        "passwordMismatch": "Passwords do not match",
+        "optional": "Optional"
     },
     "nav": {
         "dashboard": "Dashboard",
@@ -249,5 +250,10 @@
     "hero": {
         "title": "Manage your reminders efficiently",
         "subtitle": "Automate WhatsApp reminders for your students and clients. Never miss an appointment or payment again."
+    },
+    "notFound": {
+        "title": "Page not found",
+        "description": "Sorry, the page you are looking for does not exist or has been moved.",
+        "backHome": "Return home"
     }
 }

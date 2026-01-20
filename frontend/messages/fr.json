@@ -37,7 +37,8 @@
     "registerTitle": "Créer un compte",
     "registerSubtitle": "Inscrivez-vous pour commencer à utiliser Tazkeer+",
     "invalidCredentials": "Email ou mot de passe incorrect",
-    "passwordMismatch": "Les mots de passe ne correspondent pas"
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "optional": "Optionnel"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -249,5 +250,10 @@
   "hero": {
     "title": "Gérez vos rappels efficacement",
     "subtitle": "Automatisez l'envoi de rappels WhatsApp pour vos étudiants et clients. Ne manquez plus jamais un rendez-vous ou un paiement."
+  },
+  "notFound": {
+    "title": "Page non trouvée",
+    "description": "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
+    "backHome": "Retour à l'accueil"
   }
 }
