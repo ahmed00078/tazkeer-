@@ -1,14 +1,13 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { authApi, userApi } from '@/lib/api';
 import type { User } from '@/types';
 
 interface AuthContextType {
     user: User | null;
     isLoading: boolean;
-    isAuthenticated: boolean;
     login: (email: string, password: string) => Promise<void>;
     register: (data: { email: string; password: string; full_name: string; phone?: string }) => Promise<void>;
     logout: () => void;
@@ -21,6 +20,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
+    const pathname = usePathname();
+
+    // Get locale from pathname
+    const locale = pathname.split('/')[1] || 'fr';
 
     const refreshUser = async () => {
         try {
@@ -28,7 +31,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(userData);
         } catch {
             setUser(null);
-            localStorage.removeItem('token');
         }
     };
 
@@ -42,35 +44,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const login = async (email: string, password: string) => {
-        const data = await authApi.login(email, password);
-        localStorage.setItem('token', data.access_token);
+        const response = await authApi.login(email, password);
+        localStorage.setItem('token', response.access_token);
         await refreshUser();
-        router.push('/dashboard');
+        router.push(`/${locale}/dashboard`);
     };
 
     const register = async (data: { email: string; password: string; full_name: string; phone?: string }) => {
-        await authApi.register(data);
-        await login(data.email, data.password);
+        const response = await authApi.register(data);
+        localStorage.setItem('token', response.access_token);
+        await refreshUser();
+        router.push(`/${locale}/dashboard`);
     };
 
     const logout = () => {
         localStorage.removeItem('token');
         setUser(null);
-        router.push('/login');
+        router.push(`/${locale}/login`);
     };
 
     return (
-        <AuthContext.Provider
-            value={{
-                user,
-                isLoading,
-                isAuthenticated: !!user,
-                login,
-                register,
-                logout,
-                refreshUser,
-            }}
-        >
+        <AuthContext.Provider value={{ user, isLoading, login, register, logout, refreshUser }}>
             {children}
         </AuthContext.Provider>
     );

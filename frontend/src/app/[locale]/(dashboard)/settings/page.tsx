@@ -24,19 +24,11 @@ export default function SettingsPage() {
     const [successMessage, setSuccessMessage] = useState('');
 
     const { register: registerProfile, handleSubmit: handleProfileSubmit, formState: { errors: profileErrors } } = useForm({
-        defaultValues: {
-            full_name: user?.full_name || '',
-            email: user?.email || '',
-            phone: user?.phone || '',
-        },
+        defaultValues: { full_name: user?.full_name || '', email: user?.email || '', phone: user?.phone || '' },
     });
 
     const { register: registerPassword, handleSubmit: handlePasswordSubmit, formState: { errors: passwordErrors }, reset: resetPassword } = useForm({
-        defaultValues: {
-            current_password: '',
-            new_password: '',
-            confirm_password: '',
-        },
+        defaultValues: { current_password: '', new_password: '', confirm_password: '' },
     });
 
     const updateProfileMutation = useMutation({
@@ -58,23 +50,14 @@ export default function SettingsPage() {
         },
     });
 
-    const onProfileSubmit = (data: { full_name: string; phone: string }) => {
-        updateProfileMutation.mutate(data);
-    };
+    const onProfileSubmit = (data: { full_name: string; phone: string }) => updateProfileMutation.mutate(data);
 
     const onPasswordSubmit = (data: { current_password: string; new_password: string; confirm_password: string }) => {
-        if (data.new_password !== data.confirm_password) {
-            return;
-        }
-        updatePasswordMutation.mutate({
-            current_password: data.current_password,
-            new_password: data.new_password,
-        });
+        if (data.new_password !== data.confirm_password) return;
+        updatePasswordMutation.mutate({ current_password: data.current_password, new_password: data.new_password });
     };
 
-    const handleLanguageChange = (newLocale: string) => {
-        setLocale(newLocale as Locale);
-    };
+    const handleLanguageChange = (newLocale: string) => setLocale(newLocale as Locale);
 
     const tabs = [
         { id: 'profile', label: t('profile'), icon: User },
@@ -95,7 +78,6 @@ export default function SettingsPage() {
                 )}
 
                 <div className="flex flex-col lg:flex-row gap-6">
-                    {/* Sidebar */}
                     <div className="lg:w-64 flex-shrink-0">
                         <Card>
                             <CardContent className="p-2">
@@ -104,9 +86,7 @@ export default function SettingsPage() {
                                         <button
                                             key={tab.id}
                                             onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${activeTab === tab.id
-                                                    ? 'bg-emerald-50 text-emerald-700'
-                                                    : 'text-gray-600 hover:bg-gray-50'
+                                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${activeTab === tab.id ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50'
                                                 }`}
                                         >
                                             <tab.icon className="w-5 h-5" />
@@ -118,7 +98,6 @@ export default function SettingsPage() {
                         </Card>
                     </div>
 
-                    {/* Content */}
                     <div className="flex-1">
                         {activeTab === 'profile' && (
                             <Card>
@@ -133,36 +112,19 @@ export default function SettingsPage() {
                                                 {user?.full_name?.charAt(0) || 'U'}
                                             </div>
                                             <div>
-                                                <Button type="button" variant="outline" size="sm">
-                                                    {t('changePhoto')}
-                                                </Button>
+                                                <Button type="button" variant="outline" size="sm">{t('changePhoto')}</Button>
                                                 <p className="text-xs text-gray-500 mt-1">{t('photoHint')}</p>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <Input
-                                                {...registerProfile('full_name', { required: true })}
-                                                label={tCommon('fullName') || 'Nom complet'}
-                                                error={profileErrors.full_name?.message}
-                                            />
-                                            <Input
-                                                {...registerProfile('email')}
-                                                type="email"
-                                                label="Email"
-                                                disabled
-                                                className="bg-gray-50"
-                                            />
-                                            <Input
-                                                {...registerProfile('phone')}
-                                                label={tCommon('phone') || 'Téléphone'}
-                                                placeholder="+212 6XX XXX XXX"
-                                            />
+                                            <Input {...registerProfile('full_name', { required: true })} label={tCommon('fullName') || 'Nom complet'} error={profileErrors.full_name?.message} />
+                                            <Input {...registerProfile('email')} type="email" label="Email" disabled className="bg-gray-50" />
+                                            <Input {...registerProfile('phone')} label={tCommon('phone') || 'Téléphone'} placeholder="+212 6XX XXX XXX" />
 
-                                            {/* Language Selector */}
                                             <div>
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                    <Globe className="w-4 h-4 inline-block ltr:mr-1 rtl:ml-1" />
+                                                    <Globe className="w-4 h-4 inline-block me-1" />
                                                     {t('language')}
                                                 </label>
                                                 <select
@@ -171,18 +133,14 @@ export default function SettingsPage() {
                                                     className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
                                                 >
                                                     {locales.map((loc) => (
-                                                        <option key={loc} value={loc}>
-                                                            {localeNames[loc]}
-                                                        </option>
+                                                        <option key={loc} value={loc}>{localeNames[loc]}</option>
                                                     ))}
                                                 </select>
                                             </div>
                                         </div>
 
                                         <div className="flex justify-end">
-                                            <Button type="submit" isLoading={updateProfileMutation.isPending}>
-                                                {t('saveChanges')}
-                                            </Button>
+                                            <Button type="submit" isLoading={updateProfileMutation.isPending}>{t('saveChanges')}</Button>
                                         </div>
                                     </form>
                                 </CardContent>
@@ -193,7 +151,6 @@ export default function SettingsPage() {
                             <Card>
                                 <CardHeader>
                                     <h2 className="text-lg font-semibold text-gray-900">{t('security')}</h2>
-                                    <p className="text-sm text-gray-500">{t('subtitle')}</p>
                                 </CardHeader>
                                 <CardContent>
                                     <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className="space-y-6 max-w-md">
@@ -204,44 +161,14 @@ export default function SettingsPage() {
                                                 label={t('currentPassword')}
                                                 error={passwordErrors.current_password?.message}
                                             />
-                                            <button
-                                                type="button"
-                                                className="absolute ltr:right-3 rtl:left-3 top-9 text-gray-500"
-                                                onClick={() => setShowPassword(!showPassword)}
-                                            >
+                                            <button type="button" className="absolute end-3 top-9 text-gray-500" onClick={() => setShowPassword(!showPassword)}>
                                                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                             </button>
                                         </div>
-                                        <Input
-                                            {...registerPassword('new_password', {
-                                                required: true,
-                                                minLength: { value: 8, message: 'Minimum 8 caractères' }
-                                            })}
-                                            type="password"
-                                            label={t('newPassword')}
-                                            error={passwordErrors.new_password?.message}
-                                        />
-                                        <Input
-                                            {...registerPassword('confirm_password', { required: true })}
-                                            type="password"
-                                            label={t('confirmNewPassword')}
-                                            error={passwordErrors.confirm_password?.message}
-                                        />
-                                        <Button type="submit" isLoading={updatePasswordMutation.isPending}>
-                                            {t('updatePassword')}
-                                        </Button>
+                                        <Input {...registerPassword('new_password', { required: true, minLength: { value: 8, message: 'Min 8 caractères' } })} type="password" label={t('newPassword')} error={passwordErrors.new_password?.message} />
+                                        <Input {...registerPassword('confirm_password', { required: true })} type="password" label={t('confirmNewPassword')} error={passwordErrors.confirm_password?.message} />
+                                        <Button type="submit" isLoading={updatePasswordMutation.isPending}>{t('updatePassword')}</Button>
                                     </form>
-
-                                    <div className="mt-8 pt-8 border-t">
-                                        <h3 className="font-medium text-gray-900 mb-4">{t('twoFactor')}</h3>
-                                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                                            <div>
-                                                <p className="font-medium text-gray-900">{t('twoFactorDisabled')}</p>
-                                                <p className="text-sm text-gray-500">{t('twoFactorDesc')}</p>
-                                            </div>
-                                            <Button variant="outline">{t('enable')}</Button>
-                                        </div>
-                                    </div>
                                 </CardContent>
                             </Card>
                         )}
@@ -250,7 +177,6 @@ export default function SettingsPage() {
                             <Card>
                                 <CardHeader>
                                     <h2 className="text-lg font-semibold text-gray-900">{t('notifications')}</h2>
-                                    <p className="text-sm text-gray-500">{t('subtitle')}</p>
                                 </CardHeader>
                                 <CardContent className="space-y-6">
                                     {[

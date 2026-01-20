@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { locales, localeDirections, defaultLocale, type Locale } from '@/lib/locales';
 
 interface LocaleContextType {
@@ -11,34 +12,41 @@ interface LocaleContextType {
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-    const [locale, setLocaleState] = useState<Locale>(defaultLocale);
-    const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
+interface LocaleProviderProps {
+    children: ReactNode;
+    initialLocale?: string;
+}
+
+export function LocaleProvider({ children, initialLocale }: LocaleProviderProps) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const [locale, setLocaleState] = useState<Locale>((initialLocale as Locale) || defaultLocale);
+    const [direction, setDirection] = useState<'ltr' | 'rtl'>(localeDirections[(initialLocale as Locale) || defaultLocale]);
 
     useEffect(() => {
-        // Read locale from cookie on mount
-        const savedLocale = document.cookie
-            .split('; ')
-            .find((row) => row.startsWith('NEXT_LOCALE='))
-            ?.split('=')[1] as Locale | undefined;
-
-        if (savedLocale && locales.includes(savedLocale)) {
-            setLocaleState(savedLocale);
-            setDirection(localeDirections[savedLocale]);
-            document.documentElement.dir = localeDirections[savedLocale];
-            document.documentElement.lang = savedLocale;
+        // Extract locale from pathname
+        const pathLocale = pathname.split('/')[1] as Locale;
+        if (locales.includes(pathLocale)) {
+            setLocaleState(pathLocale);
+            setDirection(localeDirections[pathLocale]);
+            document.documentElement.dir = localeDirections[pathLocale];
+            document.documentElement.lang = pathLocale;
         }
-    }, []);
+    }, [pathname]);
 
     const setLocale = (newLocale: Locale) => {
-        // Save to cookie
-        document.cookie = `NEXT_LOCALE=${newLocale}; path=/; max-age=31536000`;
+        // Get current path without locale prefix
+        const pathParts = pathname.split('/');
+        pathParts[1] = newLocale;
+        const newPath = pathParts.join('/');
+
         setLocaleState(newLocale);
         setDirection(localeDirections[newLocale]);
         document.documentElement.dir = localeDirections[newLocale];
         document.documentElement.lang = newLocale;
-        // Reload to apply new locale
-        window.location.reload();
+
+        // Navigate to new locale path
+        router.push(newPath);
     };
 
     return (

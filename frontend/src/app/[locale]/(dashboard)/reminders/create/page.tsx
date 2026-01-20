@@ -13,6 +13,7 @@ import { Header } from '@/components/layout/Header';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useLocale } from '@/lib/locale';
 import { remindersApi, templatesApi } from '@/lib/api';
 
 const reminderSchema = z.object({
@@ -31,7 +32,11 @@ export default function CreateReminderPage() {
     const router = useRouter();
     const t = useTranslations('reminders');
     const tCommon = useTranslations('common');
+    const { locale } = useLocale();
     const [sendImmediately, setSendImmediately] = useState(false);
+
+    // Helper for locale-prefixed links
+    const link = (path: string) => `/${locale}${path}`;
 
     const { data: templates } = useQuery({
         queryKey: ['templates'],
@@ -55,7 +60,7 @@ export default function CreateReminderPage() {
         mutationFn: (data: ReminderFormData & { send_immediately: boolean }) =>
             remindersApi.create(data),
         onSuccess: () => {
-            router.push('/reminders');
+            router.push(link('/reminders'));
         },
     });
 
@@ -78,7 +83,7 @@ export default function CreateReminderPage() {
 
             <div className="p-6">
                 <Link
-                    href="/reminders"
+                    href={link('/reminders')}
                     className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
                 >
                     <ArrowLeft className="w-5 h-5" />
@@ -143,9 +148,9 @@ export default function CreateReminderPage() {
                                                 className="text-sm px-3 py-1.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                             >
                                                 <option value="">{t('useTemplate')}</option>
-                                                {templates.items.map((t: { id: string; name: string }) => (
-                                                    <option key={t.id} value={t.id}>
-                                                        {t.name}
+                                                {templates.items.map((tmpl: { id: string; name: string }) => (
+                                                    <option key={tmpl.id} value={tmpl.id}>
+                                                        {tmpl.name}
                                                     </option>
                                                 ))}
                                             </select>

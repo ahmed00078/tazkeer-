@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Plus, Calendar, CheckCircle, Clock, User, Ticket as TicketIcon } from 'lucide-react';
+import { Plus, Calendar, CheckCircle, User, Ticket as TicketIcon } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -55,14 +55,10 @@ export default function TicketsPage() {
 
     const getStatusBadge = (status: string) => {
         switch (status) {
-            case 'completed':
-                return <Badge variant="success">{tStatus('completed')}</Badge>;
-            case 'pending':
-                return <Badge variant="warning">{tStatus('pending')}</Badge>;
-            case 'active':
-                return <Badge variant="default">{tStatus('active')}</Badge>;
-            default:
-                return <Badge>{status}</Badge>;
+            case 'completed': return <Badge variant="success">{tStatus('completed')}</Badge>;
+            case 'pending': return <Badge variant="warning">{tStatus('pending')}</Badge>;
+            case 'active': return <Badge variant="default">{tStatus('active')}</Badge>;
+            default: return <Badge>{status}</Badge>;
         }
     };
 
@@ -78,31 +74,25 @@ export default function TicketsPage() {
             <Header title={t('title')} subtitle={t('subtitle')} />
 
             <div className="p-6 space-y-6">
-                {/* Actions */}
                 <div className="flex flex-col sm:flex-row gap-4 justify-between">
-                    {/* Filter Tabs */}
                     <div className="flex gap-2 bg-gray-100 p-1 rounded-xl">
                         {filterOptions.map((opt) => (
                             <button
                                 key={opt.value}
                                 onClick={() => setFilter(opt.value)}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === opt.value
-                                    ? 'bg-white text-gray-900 shadow-sm'
-                                    : 'text-gray-500 hover:text-gray-700'
+                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${filter === opt.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                                     }`}
                             >
                                 {opt.label}
                             </button>
                         ))}
                     </div>
-
                     <Button onClick={() => setShowCreateModal(true)} className="gap-2">
                         <Plus className="w-5 h-5" />
                         {t('newTicket')}
                     </Button>
                 </div>
 
-                {/* Tickets Grid */}
                 {isLoading ? (
                     <div className="flex items-center justify-center py-12">
                         <div className="animate-spin w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full" />
@@ -122,9 +112,7 @@ export default function TicketsPage() {
                             <Card key={ticket.id} className="hover:shadow-md transition-shadow">
                                 <CardHeader>
                                     <div className="flex items-start justify-between">
-                                        <h3 className="font-semibold text-gray-900 truncate flex-1">
-                                            {ticket.title}
-                                        </h3>
+                                        <h3 className="font-semibold text-gray-900 truncate flex-1">{ticket.title}</h3>
                                         {getStatusBadge(ticket.status)}
                                     </div>
                                 </CardHeader>
@@ -139,7 +127,6 @@ export default function TicketsPage() {
                                             <span>{formatDate(ticket.appointment_date)}</span>
                                         </div>
                                     </div>
-
                                     {ticket.status !== 'completed' && (
                                         <Button
                                             variant="outline"
@@ -159,12 +146,7 @@ export default function TicketsPage() {
                 )}
             </div>
 
-            {/* Create Modal */}
-            <Modal
-                isOpen={showCreateModal}
-                onClose={() => setShowCreateModal(false)}
-                title={t('newTicket')}
-            >
+            <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} title={t('newTicket')}>
                 <div className="space-y-4">
                     <Input
                         label={t('ticketTitle')}
@@ -192,11 +174,7 @@ export default function TicketsPage() {
                         <Button variant="outline" className="flex-1" onClick={() => setShowCreateModal(false)}>
                             {tCommon('cancel')}
                         </Button>
-                        <Button
-                            className="flex-1"
-                            onClick={() => createMutation.mutate(newTicket)}
-                            isLoading={createMutation.isPending}
-                        >
+                        <Button className="flex-1" onClick={() => createMutation.mutate(newTicket)} isLoading={createMutation.isPending}>
                             {tCommon('create')}
                         </Button>
                     </div>

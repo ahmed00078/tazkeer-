@@ -9,19 +9,24 @@ import { Header } from '@/components/layout/Header';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { useLocale } from '@/lib/locale';
 import { remindersApi } from '@/lib/api';
-import { formatDate, getStatusColor, getStatusLabel } from '@/lib/utils';
+import { formatDate, getStatusColor } from '@/lib/utils';
 import type { Reminder } from '@/types';
 
 export default function RemindersPage() {
     const t = useTranslations('reminders');
     const tStatus = useTranslations('status');
     const tCommon = useTranslations('common');
+    const { locale } = useLocale();
     const queryClient = useQueryClient();
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState<string>('');
     const [page, setPage] = useState(1);
     const limit = 10;
+
+    // Helper for locale-prefixed links
+    const link = (path: string) => `/${locale}${path}`;
 
     const { data, isLoading } = useQuery({
         queryKey: ['reminders', { search, status, page, limit }],
@@ -88,7 +93,7 @@ export default function RemindersPage() {
                     </div>
 
                     {/* New Reminder Button */}
-                    <Link href="/reminders/create">
+                    <Link href={link('/reminders/create')}>
                         <Button className="gap-2">
                             <Plus className="w-5 h-5" />
                             {t('newReminder')}
@@ -107,7 +112,7 @@ export default function RemindersPage() {
                             <Bell className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                             <h3 className="text-lg font-medium text-gray-900 mb-2">{t('noReminders')}</h3>
                             <p className="text-gray-500 mb-6">{t('createFirst')}</p>
-                            <Link href="/reminders/create">
+                            <Link href={link('/reminders/create')}>
                                 <Button>{t('createReminder')}</Button>
                             </Link>
                         </CardContent>
@@ -122,8 +127,8 @@ export default function RemindersPage() {
                                             <h3 className="font-semibold text-gray-900 truncate">
                                                 {reminder.student_name}
                                             </h3>
-                                            <Badge variant={getStatusColor(reminder.status) as 'success' | 'warning' | 'danger' | 'default'}>
-                                                {tStatus(reminder.status as keyof typeof tStatus)}
+                                            <Badge variant={getStatusColor(reminder.status) === 'danger' ? 'error' : getStatusColor(reminder.status) as 'success' | 'warning' | 'default'}>
+                                                {tStatus(reminder.status as 'pending' | 'sent' | 'completed' | 'failed')}
                                             </Badge>
                                         </div>
                                         <p className="text-sm text-gray-500">

@@ -69,8 +69,8 @@ export function StatsCard({ title, value, subtitle, icon: Icon, trend, color = '
                 </div>
                 <div className={cn(
                     'w-14 h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform duration-300',
-                    colors[color].bg,
-                    colors[color].shadow
+                    (colors[color] || colors.emerald).bg,
+                    (colors[color] || colors.emerald).shadow
                 )}>
                     <Icon className="w-7 h-7 text-white" />
                 </div>

@@ -1,28 +1,17 @@
 import { getRequestConfig } from 'next-intl/server';
-import { cookies } from 'next/headers';
-import { locales, defaultLocale, type Locale } from '@/lib/locales';
+import { routing } from './routing';
 
-// Import messages statically - path from src/ to frontend/messages/
-import fr from '../messages/fr.json';
-import en from '../messages/en.json';
-import ar from '../messages/ar.json';
+export default getRequestConfig(async ({ requestLocale }) => {
+    // This typically corresponds to the `[locale]` segment
+    let locale = await requestLocale;
 
-const messages: Record<Locale, typeof fr> = {
-    fr,
-    en,
-    ar,
-};
-
-export default getRequestConfig(async () => {
-    const cookieStore = await cookies();
-    const localeCookie = cookieStore.get('NEXT_LOCALE');
-    const locale = (localeCookie?.value as Locale) || defaultLocale;
-
-    // Validate locale
-    const validLocale = locales.includes(locale as Locale) ? locale : defaultLocale;
+    // Ensure that the incoming locale is valid
+    if (!locale || !routing.locales.includes(locale as 'fr' | 'en' | 'ar')) {
+        locale = routing.defaultLocale;
+    }
 
     return {
-        locale: validLocale,
-        messages: messages[validLocale as Locale],
+        locale,
+        messages: (await import(`../messages/${locale}.json`)).default
     };
 });

@@ -54,8 +54,10 @@
         "totalReminders": "إجمالي التذكيرات",
         "activeReminders": "التذكيرات النشطة",
         "todayTickets": "تذاكر اليوم",
+        "sentMessages": "الرسائل المرسلة",
         "messagesSent": "الرسائل المرسلة",
         "allReminders": "جميع التذكيرات",
+        "waitingToSend": "في انتظار الإرسال",
         "pendingSend": "في انتظار الإرسال",
         "todayAppointments": "مواعيد اليوم",
         "today": "اليوم",
@@ -64,11 +66,16 @@
         "disconnected": "غير متصل",
         "connectedReady": "متصل وجاهز للإرسال",
         "notConnected": "غير متصل",
+        "reminderStats": "إحصائيات التذكيرات (آخر 7 أيام)",
         "statsLast7Days": "إحصائيات التذكيرات (آخر 7 أيام)",
         "statusDistribution": "توزيع الحالات",
+        "recentActivity": "الأنشطة الأخيرة",
         "recentActivities": "الأنشطة الأخيرة",
         "noActivities": "لا توجد أنشطة حديثة",
-        "vsYesterday": "مقارنة بالأمس"
+        "vsYesterday": "مقارنة بالأمس",
+        "completed_reminders": "التذكيرات المكتملة",
+        "pending_reminders": "التذكيرات المعلقة",
+        "failed_reminders": "التذكيرات الفاشلة"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -225,7 +232,9 @@
         "cancelled": "ملغى",
         "draft": "مسودة",
         "scheduled": "مجدول",
-        "sending": "جاري الإرسال"
+        "sending": "جاري الإرسال",
+        "connected": "متصل",
+        "disconnected": "غير متصل"
     },
     "activity": {
         "reminderCreated": "تم إنشاء تذكير",

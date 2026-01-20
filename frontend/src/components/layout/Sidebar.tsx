@@ -18,13 +18,24 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 
 export function Sidebar() {
     const pathname = usePathname();
     const { user, logout } = useAuth();
+    const { locale } = useLocale();
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const t = useTranslations('nav');
+
+    // Helper to create locale-prefixed links
+    const link = (path: string) => `/${locale}${path}`;
+
+    // Check if current path matches (ignoring locale prefix)
+    const isActive = (href: string) => {
+        const pathWithoutLocale = pathname.replace(/^\/(fr|en|ar)/, '');
+        return pathWithoutLocale === href || pathWithoutLocale.startsWith(href + '/');
+    };
 
     const navigation = [
         { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
@@ -80,15 +91,15 @@ export function Sidebar() {
                     {/* Navigation */}
                     <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
                         {navigation.map((item) => {
-                            const isActive = pathname === item.href;
+                            const active = isActive(item.href);
                             return (
                                 <Link
                                     key={item.href}
-                                    href={item.href}
+                                    href={link(item.href)}
                                     onClick={() => setIsMobileOpen(false)}
                                     className={cn(
                                         'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group',
-                                        isActive
+                                        active
                                             ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30'
                                             : 'text-gray-600 hover:bg-gray-100'
                                     )}
@@ -96,7 +107,7 @@ export function Sidebar() {
                                     <item.icon
                                         className={cn(
                                             'w-5 h-5 transition-transform duration-200 group-hover:scale-110',
-                                            isActive ? 'text-white' : 'text-gray-500'
+                                            active ? 'text-white' : 'text-gray-500'
                                         )}
                                     />
                                     <span className="font-medium">{item.name}</span>

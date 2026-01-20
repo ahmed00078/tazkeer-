@@ -54,8 +54,10 @@
     "totalReminders": "Total Rappels",
     "activeReminders": "Rappels Actifs",
     "todayTickets": "Tickets Aujourd'hui",
+    "sentMessages": "Messages Envoyés",
     "messagesSent": "Messages Envoyés",
     "allReminders": "Tous les rappels",
+    "waitingToSend": "En attente d'envoi",
     "pendingSend": "En attente d'envoi",
     "todayAppointments": "Rendez-vous du jour",
     "today": "Aujourd'hui",
@@ -64,11 +66,16 @@
     "disconnected": "Déconnecté",
     "connectedReady": "Connecté et prêt à envoyer",
     "notConnected": "Non connecté",
+    "reminderStats": "Statistiques des Rappels (7 derniers jours)",
     "statsLast7Days": "Statistiques des Rappels (7 derniers jours)",
     "statusDistribution": "Répartition des Statuts",
+    "recentActivity": "Activités Récentes",
     "recentActivities": "Activités Récentes",
     "noActivities": "Aucune activité récente",
-    "vsYesterday": "vs hier"
+    "vsYesterday": "vs hier",
+    "completed_reminders": "Rappels Complets",
+    "pending_reminders": "Rappels en Attente",
+    "failed_reminders": "Rappels Échoués"
   },
   "reminders": {
     "title": "Rappels",
@@ -225,7 +232,9 @@
     "cancelled": "Annulé",
     "draft": "Brouillon",
     "scheduled": "Planifié",
-    "sending": "En cours"
+    "sending": "En cours",
+    "connected": "Connecté",
+    "disconnected": "Déconnecté"
   },
   "activity": {
     "reminderCreated": "Rappel créé",

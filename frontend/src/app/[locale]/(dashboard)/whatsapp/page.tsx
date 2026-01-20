@@ -75,11 +75,7 @@ export default function WhatsAppPage() {
                         </div>
 
                         <div className="flex gap-3">
-                            <Button
-                                variant="outline"
-                                onClick={() => refetch()}
-                                className="gap-2"
-                            >
+                            <Button variant="outline" onClick={() => refetch()} className="gap-2">
                                 <RefreshCw className="w-4 h-4" />
                                 {t('refresh')}
                             </Button>
@@ -123,11 +119,7 @@ export default function WhatsAppPage() {
                                 </div>
                             ) : showQR && status?.qr_code ? (
                                 <div className="p-4 bg-white rounded-2xl shadow-lg">
-                                    <img
-                                        src={`data:image/png;base64,${status.qr_code}`}
-                                        alt="WhatsApp QR Code"
-                                        className="w-64 h-64"
-                                    />
+                                    <img src={`data:image/png;base64,${status.qr_code}`} alt="WhatsApp QR Code" className="w-64 h-64" />
                                 </div>
                             ) : (
                                 <div className="text-center">
@@ -164,12 +156,9 @@ export default function WhatsAppPage() {
                                     </div>
                                 </div>
                             ))}
-
                             <div className="mt-6 p-4 bg-amber-50 rounded-xl flex gap-3">
                                 <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                                <p className="text-sm text-amber-800">
-                                    {t('keepConnected')}
-                                </p>
+                                <p className="text-sm text-amber-800">{t('keepConnected')}</p>
                             </div>
                         </CardContent>
                     </Card>

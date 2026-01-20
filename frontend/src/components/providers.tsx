@@ -2,7 +2,6 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, ReactNode } from 'react';
-import { NextIntlClientProvider } from 'next-intl';
 import { AuthProvider } from '@/lib/auth';
 import { LocaleProvider } from '@/lib/locale';
 
@@ -26,12 +25,10 @@ export function Providers({ children, locale, messages }: ProvidersProps) {
     );
 
     return (
-        <NextIntlClientProvider locale={locale} messages={messages}>
-            <QueryClientProvider client={queryClient}>
-                <LocaleProvider>
-                    <AuthProvider>{children}</AuthProvider>
-                </LocaleProvider>
-            </QueryClientProvider>
-        </NextIntlClientProvider>
+        <QueryClientProvider client={queryClient}>
+            <LocaleProvider initialLocale={locale}>
+                <AuthProvider>{children}</AuthProvider>
+            </LocaleProvider>
+        </QueryClientProvider>
     );
 }

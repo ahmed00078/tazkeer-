@@ -54,8 +54,10 @@
         "totalReminders": "Total Reminders",
         "activeReminders": "Active Reminders",
         "todayTickets": "Today's Tickets",
+        "sentMessages": "Messages Sent",
         "messagesSent": "Messages Sent",
         "allReminders": "All reminders",
+        "waitingToSend": "Pending to send",
         "pendingSend": "Pending to send",
         "todayAppointments": "Today's appointments",
         "today": "Today",
@@ -64,11 +66,16 @@
         "disconnected": "Disconnected",
         "connectedReady": "Connected and ready to send",
         "notConnected": "Not connected",
+        "reminderStats": "Reminder Statistics (Last 7 days)",
         "statsLast7Days": "Reminder Statistics (Last 7 days)",
         "statusDistribution": "Status Distribution",
+        "recentActivity": "Recent Activities",
         "recentActivities": "Recent Activities",
         "noActivities": "No recent activities",
-        "vsYesterday": "vs yesterday"
+        "vsYesterday": "vs yesterday",
+        "completed_reminders": "Completed Reminders",
+        "pending_reminders": "Pending Reminders",
+        "failed_reminders": "Failed Reminders"
     },
     "reminders": {
         "title": "Reminders",
@@ -225,7 +232,9 @@
         "cancelled": "Cancelled",
         "draft": "Draft",
         "scheduled": "Scheduled",
-        "sending": "Sending"
+        "sending": "Sending",
+        "connected": "Connected",
+        "disconnected": "Disconnected"
     },
     "activity": {
         "reminderCreated": "Reminder created",
