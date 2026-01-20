@@ -5,19 +5,19 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useTranslations } from 'next-intl';
 import { MessageSquare, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
 const registerSchema = z.object({
-    full_name: z.string().min(2, 'Nom complet requis (min 2 caractères)'),
-    email: z.string().email('Email invalide'),
+    full_name: z.string().min(2),
+    email: z.string().email(),
     phone: z.string().optional(),
-    password: z.string().min(8, 'Le mot de passe doit contenir au moins 8 caractères'),
+    password: z.string().min(8),
     confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
-    message: 'Les mots de passe ne correspondent pas',
     path: ['confirmPassword'],
 });
 
@@ -25,6 +25,7 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
     const { register: registerUser } = useAuth();
+    const t = useTranslations('auth');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -47,9 +48,8 @@ export default function RegisterPage() {
                 full_name: data.full_name,
                 phone: data.phone,
             });
-        } catch (err: unknown) {
-            const errorMessage = err instanceof Error ? err.message : "Une erreur s'est produite";
-            setError(errorMessage);
+        } catch {
+            setError(t('invalidCredentials'));
         } finally {
             setIsLoading(false);
         }
@@ -63,9 +63,9 @@ export default function RegisterPage() {
                     <div className="w-32 h-32 bg-white/20 rounded-3xl mx-auto mb-8 flex items-center justify-center backdrop-blur-sm">
                         <MessageSquare className="w-16 h-16" />
                     </div>
-                    <h2 className="text-3xl font-bold mb-4">Rejoignez Tazkeer+</h2>
+                    <h2 className="text-3xl font-bold mb-4">Tazkeer+</h2>
                     <p className="text-lg text-white/80">
-                        Créez votre compte et commencez à automatiser vos rappels WhatsApp dès aujourd&apos;hui.
+                        {t('registerSubtitle')}
                     </p>
                 </div>
             </div>
@@ -85,9 +85,9 @@ export default function RegisterPage() {
                         </div>
                     </div>
 
-                    <h2 className="text-3xl font-bold text-gray-900 mb-2">Créer un compte</h2>
+                    <h2 className="text-3xl font-bold text-gray-900 mb-2">{t('registerTitle')}</h2>
                     <p className="text-gray-500 mb-8">
-                        Inscrivez-vous pour commencer à utiliser Tazkeer+
+                        {t('registerSubtitle')}
                     </p>
 
                     {error && (
@@ -99,15 +99,15 @@ export default function RegisterPage() {
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                         <Input
                             {...register('full_name')}
-                            label="Nom complet"
-                            placeholder="Votre nom complet"
+                            label={t('fullName')}
+                            placeholder={t('fullName')}
                             error={errors.full_name?.message}
                         />
 
                         <Input
                             {...register('email')}
                             type="email"
-                            label="Adresse email"
+                            label={t('email')}
                             placeholder="exemple@email.com"
                             error={errors.email?.message}
                         />
@@ -115,7 +115,7 @@ export default function RegisterPage() {
                         <Input
                             {...register('phone')}
                             type="tel"
-                            label="Téléphone (optionnel)"
+                            label={`${t('phone')} (${t('optional') || 'optional'})`}
                             placeholder="+212 6XX XXX XXX"
                             error={errors.phone?.message}
                         />
@@ -124,13 +124,13 @@ export default function RegisterPage() {
                             <Input
                                 {...register('password')}
                                 type={showPassword ? 'text' : 'password'}
-                                label="Mot de passe"
+                                label={t('password')}
                                 placeholder="••••••••"
                                 error={errors.password?.message}
                             />
                             <button
                                 type="button"
-                                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700"
+                                className="absolute end-3 top-9 text-gray-500 hover:text-gray-700"
                                 onClick={() => setShowPassword(!showPassword)}
                             >
                                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -140,20 +140,20 @@ export default function RegisterPage() {
                         <Input
                             {...register('confirmPassword')}
                             type="password"
-                            label="Confirmer le mot de passe"
+                            label={t('confirmPassword')}
                             placeholder="••••••••"
-                            error={errors.confirmPassword?.message}
+                            error={errors.confirmPassword ? t('passwordMismatch') : undefined}
                         />
 
                         <Button type="submit" className="w-full" size="lg" isLoading={isLoading}>
-                            Créer mon compte
+                            {t('register')}
                         </Button>
                     </form>
 
                     <p className="mt-8 text-center text-gray-500">
-                        Déjà un compte ?{' '}
+                        {t('hasAccount')}{' '}
                         <Link href="/login" className="text-emerald-600 hover:text-emerald-700 font-medium">
-                            Connectez-vous
+                            {t('signIn')}
                         </Link>
                     </p>
                 </div>

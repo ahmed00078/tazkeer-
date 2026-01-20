@@ -2,18 +2,23 @@
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { User, Lock, Globe, Bell, Eye, EyeOff, Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Header } from '@/components/layout/Header';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/locale';
 import { userApi } from '@/lib/api';
+import { locales, localeNames, type Locale } from '@/lib/locales';
 
 export default function SettingsPage() {
+    const t = useTranslations('settings');
+    const tCommon = useTranslations('common');
     const { user, refreshUser } = useAuth();
-    const queryClient = useQueryClient();
+    const { locale, setLocale } = useLocale();
     const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'notifications'>('profile');
     const [showPassword, setShowPassword] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
@@ -23,7 +28,6 @@ export default function SettingsPage() {
             full_name: user?.full_name || '',
             email: user?.email || '',
             phone: user?.phone || '',
-            language: user?.language || 'fr',
         },
     });
 
@@ -36,10 +40,10 @@ export default function SettingsPage() {
     });
 
     const updateProfileMutation = useMutation({
-        mutationFn: (data: { full_name: string; phone: string; language: string }) => userApi.update(data),
+        mutationFn: (data: { full_name: string; phone: string }) => userApi.update(data),
         onSuccess: () => {
             refreshUser();
-            setSuccessMessage('Profil mis à jour avec succès');
+            setSuccessMessage(t('profileUpdated'));
             setTimeout(() => setSuccessMessage(''), 3000);
         },
     });
@@ -49,12 +53,12 @@ export default function SettingsPage() {
             userApi.updatePassword(data.current_password, data.new_password),
         onSuccess: () => {
             resetPassword();
-            setSuccessMessage('Mot de passe mis à jour avec succès');
+            setSuccessMessage(t('passwordUpdated'));
             setTimeout(() => setSuccessMessage(''), 3000);
         },
     });
 
-    const onProfileSubmit = (data: { full_name: string; phone: string; language: string }) => {
+    const onProfileSubmit = (data: { full_name: string; phone: string }) => {
         updateProfileMutation.mutate(data);
     };
 
@@ -68,15 +72,19 @@ export default function SettingsPage() {
         });
     };
 
+    const handleLanguageChange = (newLocale: string) => {
+        setLocale(newLocale as Locale);
+    };
+
     const tabs = [
-        { id: 'profile', label: 'Profil', icon: User },
-        { id: 'security', label: 'Sécurité', icon: Lock },
-        { id: 'notifications', label: 'Notifications', icon: Bell },
+        { id: 'profile', label: t('profile'), icon: User },
+        { id: 'security', label: t('security'), icon: Lock },
+        { id: 'notifications', label: t('notifications'), icon: Bell },
     ];
 
     return (
         <div className="min-h-screen">
-            <Header title="Paramètres" subtitle="Gérez vos préférences et votre compte" />
+            <Header title={t('title')} subtitle={t('subtitle')} />
 
             <div className="p-6">
                 {successMessage && (
@@ -115,8 +123,8 @@ export default function SettingsPage() {
                         {activeTab === 'profile' && (
                             <Card>
                                 <CardHeader>
-                                    <h2 className="text-lg font-semibold text-gray-900">Informations du profil</h2>
-                                    <p className="text-sm text-gray-500">Mettez à jour vos informations personnelles</p>
+                                    <h2 className="text-lg font-semibold text-gray-900">{t('profileInfo')}</h2>
+                                    <p className="text-sm text-gray-500">{t('updateProfile')}</p>
                                 </CardHeader>
                                 <CardContent>
                                     <form onSubmit={handleProfileSubmit(onProfileSubmit)} className="space-y-6">
@@ -126,46 +134,54 @@ export default function SettingsPage() {
                                             </div>
                                             <div>
                                                 <Button type="button" variant="outline" size="sm">
-                                                    Changer la photo
+                                                    {t('changePhoto')}
                                                 </Button>
-                                                <p className="text-xs text-gray-500 mt-1">JPG, PNG ou GIF. Max 2MB</p>
+                                                <p className="text-xs text-gray-500 mt-1">{t('photoHint')}</p>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <Input
-                                                {...registerProfile('full_name', { required: 'Nom requis' })}
-                                                label="Nom complet"
+                                                {...registerProfile('full_name', { required: true })}
+                                                label={tCommon('fullName') || 'Nom complet'}
                                                 error={profileErrors.full_name?.message}
                                             />
                                             <Input
                                                 {...registerProfile('email')}
                                                 type="email"
-                                                label="Adresse email"
+                                                label="Email"
                                                 disabled
                                                 className="bg-gray-50"
                                             />
                                             <Input
                                                 {...registerProfile('phone')}
-                                                label="Téléphone"
+                                                label={tCommon('phone') || 'Téléphone'}
                                                 placeholder="+212 6XX XXX XXX"
                                             />
+
+                                            {/* Language Selector */}
                                             <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Langue</label>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                    <Globe className="w-4 h-4 inline-block ltr:mr-1 rtl:ml-1" />
+                                                    {t('language')}
+                                                </label>
                                                 <select
-                                                    {...registerProfile('language')}
-                                                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                                    value={locale}
+                                                    onChange={(e) => handleLanguageChange(e.target.value)}
+                                                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
                                                 >
-                                                    <option value="fr">Français</option>
-                                                    <option value="ar">العربية</option>
-                                                    <option value="en">English</option>
+                                                    {locales.map((loc) => (
+                                                        <option key={loc} value={loc}>
+                                                            {localeNames[loc]}
+                                                        </option>
+                                                    ))}
                                                 </select>
                                             </div>
                                         </div>
 
                                         <div className="flex justify-end">
                                             <Button type="submit" isLoading={updateProfileMutation.isPending}>
-                                                Enregistrer les modifications
+                                                {t('saveChanges')}
                                             </Button>
                                         </div>
                                     </form>
@@ -176,21 +192,21 @@ export default function SettingsPage() {
                         {activeTab === 'security' && (
                             <Card>
                                 <CardHeader>
-                                    <h2 className="text-lg font-semibold text-gray-900">Sécurité</h2>
-                                    <p className="text-sm text-gray-500">Gérez votre mot de passe et la sécurité du compte</p>
+                                    <h2 className="text-lg font-semibold text-gray-900">{t('security')}</h2>
+                                    <p className="text-sm text-gray-500">{t('subtitle')}</p>
                                 </CardHeader>
                                 <CardContent>
                                     <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className="space-y-6 max-w-md">
                                         <div className="relative">
                                             <Input
-                                                {...registerPassword('current_password', { required: 'Mot de passe actuel requis' })}
+                                                {...registerPassword('current_password', { required: true })}
                                                 type={showPassword ? 'text' : 'password'}
-                                                label="Mot de passe actuel"
+                                                label={t('currentPassword')}
                                                 error={passwordErrors.current_password?.message}
                                             />
                                             <button
                                                 type="button"
-                                                className="absolute right-3 top-9 text-gray-500"
+                                                className="absolute ltr:right-3 rtl:left-3 top-9 text-gray-500"
                                                 onClick={() => setShowPassword(!showPassword)}
                                             >
                                                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -198,32 +214,32 @@ export default function SettingsPage() {
                                         </div>
                                         <Input
                                             {...registerPassword('new_password', {
-                                                required: 'Nouveau mot de passe requis',
+                                                required: true,
                                                 minLength: { value: 8, message: 'Minimum 8 caractères' }
                                             })}
                                             type="password"
-                                            label="Nouveau mot de passe"
+                                            label={t('newPassword')}
                                             error={passwordErrors.new_password?.message}
                                         />
                                         <Input
-                                            {...registerPassword('confirm_password', { required: 'Confirmation requise' })}
+                                            {...registerPassword('confirm_password', { required: true })}
                                             type="password"
-                                            label="Confirmer le nouveau mot de passe"
+                                            label={t('confirmNewPassword')}
                                             error={passwordErrors.confirm_password?.message}
                                         />
                                         <Button type="submit" isLoading={updatePasswordMutation.isPending}>
-                                            Mettre à jour le mot de passe
+                                            {t('updatePassword')}
                                         </Button>
                                     </form>
 
                                     <div className="mt-8 pt-8 border-t">
-                                        <h3 className="font-medium text-gray-900 mb-4">Authentification à deux facteurs</h3>
+                                        <h3 className="font-medium text-gray-900 mb-4">{t('twoFactor')}</h3>
                                         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                                             <div>
-                                                <p className="font-medium text-gray-900">2FA désactivé</p>
-                                                <p className="text-sm text-gray-500">Ajoutez une couche de sécurité supplémentaire</p>
+                                                <p className="font-medium text-gray-900">{t('twoFactorDisabled')}</p>
+                                                <p className="text-sm text-gray-500">{t('twoFactorDesc')}</p>
                                             </div>
-                                            <Button variant="outline">Activer</Button>
+                                            <Button variant="outline">{t('enable')}</Button>
                                         </div>
                                     </div>
                                 </CardContent>
@@ -233,15 +249,15 @@ export default function SettingsPage() {
                         {activeTab === 'notifications' && (
                             <Card>
                                 <CardHeader>
-                                    <h2 className="text-lg font-semibold text-gray-900">Notifications</h2>
-                                    <p className="text-sm text-gray-500">Configurez vos préférences de notification</p>
+                                    <h2 className="text-lg font-semibold text-gray-900">{t('notifications')}</h2>
+                                    <p className="text-sm text-gray-500">{t('subtitle')}</p>
                                 </CardHeader>
                                 <CardContent className="space-y-6">
                                     {[
-                                        { title: 'Rappels par email', desc: 'Recevez un email pour chaque rappel envoyé' },
-                                        { title: 'Rapports quotidiens', desc: 'Résumé de vos activités chaque matin' },
-                                        { title: 'Alertes WhatsApp', desc: 'Notifications sur les problèmes de connexion' },
-                                        { title: 'Mises à jour produit', desc: 'Nouveautés et améliorations de Tazkeer+' },
+                                        { title: t('emailReminders'), desc: t('emailRemindersDesc') },
+                                        { title: t('dailyReports'), desc: t('dailyReportsDesc') },
+                                        { title: t('whatsappAlerts'), desc: t('whatsappAlertsDesc') },
+                                        { title: t('productUpdates'), desc: t('productUpdatesDesc') },
                                     ].map((item, index) => (
                                         <div key={index} className="flex items-center justify-between py-3 border-b last:border-0">
                                             <div>
@@ -250,7 +266,7 @@ export default function SettingsPage() {
                                             </div>
                                             <label className="relative inline-flex items-center cursor-pointer">
                                                 <input type="checkbox" className="sr-only peer" defaultChecked={index < 2} />
-                                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                                             </label>
                                         </div>
                                     ))}

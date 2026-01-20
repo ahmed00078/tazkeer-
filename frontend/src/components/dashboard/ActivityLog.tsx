@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { formatRelativeTime } from '@/lib/utils';
 import type { ActivityLogItem } from '@/types';
 import {
@@ -37,22 +38,25 @@ const actionColors: Record<string, string> = {
     message_sent: 'bg-blue-100 text-blue-600',
 };
 
-const actionLabels: Record<string, string> = {
-    reminder_created: 'Rappel créé',
-    reminder_completed: 'Rappel complété',
-    reminder_failed: 'Rappel échoué',
-    whatsapp_connected: 'WhatsApp connecté',
-    whatsapp_disconnected: 'WhatsApp déconnecté',
-    whatsapp_connect_initiated: 'Connexion WhatsApp initiée',
-    bulk_message_sending: 'Envoi de messages',
-    message_sent: 'Message envoyé',
+const actionKeys: Record<string, string> = {
+    reminder_created: 'reminderCreated',
+    reminder_completed: 'reminderCompleted',
+    reminder_failed: 'reminderFailed',
+    whatsapp_connected: 'whatsappConnected',
+    whatsapp_disconnected: 'whatsappDisconnected',
+    whatsapp_connect_initiated: 'whatsappConnectInitiated',
+    bulk_message_sending: 'bulkMessageSending',
+    message_sent: 'messageSent',
 };
 
 export function ActivityLog({ activities }: ActivityLogProps) {
+    const t = useTranslations('activity');
+    const tDashboard = useTranslations('dashboard');
+
     if (activities.length === 0) {
         return (
             <div className="text-center py-8 text-gray-500">
-                Aucune activité récente
+                {tDashboard('noActivities')}
             </div>
         );
     }
@@ -62,7 +66,8 @@ export function ActivityLog({ activities }: ActivityLogProps) {
             {activities.map((activity) => {
                 const Icon = actionIcons[activity.action] || Bell;
                 const colorClass = actionColors[activity.action] || 'bg-gray-100 text-gray-600';
-                const label = actionLabels[activity.action] || activity.action;
+                const labelKey = actionKeys[activity.action];
+                const label = labelKey ? t(labelKey) : activity.action;
 
                 return (
                     <div

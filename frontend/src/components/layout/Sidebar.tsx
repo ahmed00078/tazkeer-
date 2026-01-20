@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
     LayoutDashboard,
     Bell,
@@ -19,26 +20,27 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
-const navigation = [
-    { name: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Rappels', href: '/reminders', icon: Bell },
-    { name: 'WhatsApp', href: '/whatsapp', icon: Smartphone },
-    { name: 'Messages', href: '/messages', icon: Send },
-    { name: 'Tickets', href: '/tickets', icon: Ticket },
-    { name: 'Abonnement', href: '/subscription', icon: CreditCard },
-    { name: 'Paramètres', href: '/settings', icon: Settings },
-];
-
 export function Sidebar() {
     const pathname = usePathname();
     const { user, logout } = useAuth();
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const t = useTranslations('nav');
+
+    const navigation = [
+        { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard },
+        { name: t('reminders'), href: '/reminders', icon: Bell },
+        { name: t('whatsapp'), href: '/whatsapp', icon: Smartphone },
+        { name: t('messages'), href: '/messages', icon: Send },
+        { name: t('tickets'), href: '/tickets', icon: Ticket },
+        { name: t('subscription'), href: '/subscription', icon: CreditCard },
+        { name: t('settings'), href: '/settings', icon: Settings },
+    ];
 
     return (
         <>
             {/* Mobile menu button */}
             <button
-                className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white rounded-lg shadow-lg"
+                className="lg:hidden fixed top-4 start-4 z-50 p-2 bg-white rounded-lg shadow-lg"
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
             >
                 {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -55,8 +57,8 @@ export function Sidebar() {
             {/* Sidebar */}
             <aside
                 className={cn(
-                    'fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 transform transition-transform duration-300 lg:transform-none',
-                    isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                    'fixed lg:static inset-y-0 start-0 z-40 w-72 bg-white border-e border-gray-200 transform transition-transform duration-300 lg:transform-none',
+                    isMobileOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full lg:translate-x-0 rtl:lg:translate-x-0'
                 )}
             >
                 <div className="flex flex-col h-full">
@@ -70,7 +72,7 @@ export function Sidebar() {
                                 <h1 className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
                                     Tazkeer+
                                 </h1>
-                                <p className="text-xs text-gray-500">Rappels WhatsApp</p>
+                                <p className="text-xs text-gray-500">WhatsApp Reminders</p>
                             </div>
                         </div>
                     </div>
@@ -81,7 +83,7 @@ export function Sidebar() {
                             const isActive = pathname === item.href;
                             return (
                                 <Link
-                                    key={item.name}
+                                    key={item.href}
                                     href={item.href}
                                     onClick={() => setIsMobileOpen(false)}
                                     className={cn(
@@ -111,14 +113,14 @@ export function Sidebar() {
                             </div>
                             <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium text-gray-900 truncate">
-                                    {user?.full_name || 'Utilisateur'}
+                                    {user?.full_name || 'User'}
                                 </p>
                                 <p className="text-xs text-gray-500 truncate">{user?.email}</p>
                             </div>
                             <button
                                 onClick={logout}
                                 className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                                title="Déconnexion"
+                                title="Logout"
                             >
                                 <LogOut className="w-5 h-5" />
                             </button>

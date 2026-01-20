@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { CreditCard, Check, Star, Zap, Shield, BarChart3, Code, Clock } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -11,6 +12,8 @@ import { formatDate } from '@/lib/utils';
 import type { Subscription } from '@/types';
 
 export default function SubscriptionPage() {
+    const t = useTranslations('subscription');
+
     const { data: subscription, isLoading } = useQuery<Subscription>({
         queryKey: ['subscription'],
         queryFn: subscriptionApi.getCurrent,
@@ -19,49 +22,49 @@ export default function SubscriptionPage() {
     const features = [
         {
             icon: Star,
-            name: 'Compte WhatsApp illimité',
+            name: t('unlimitedWhatsApp'),
             included: subscription?.features?.unlimited_whatsapp || false,
-            description: 'Connectez autant de comptes que nécessaire'
+            description: t('unlimitedWhatsAppDesc')
         },
         {
             icon: Shield,
-            name: 'Support prioritaire',
+            name: t('prioritySupport'),
             included: subscription?.features?.priority_support || false,
-            description: 'Assistance dédiée 24/7'
+            description: t('prioritySupportDesc')
         },
         {
             icon: BarChart3,
-            name: 'Tableau de bord analytique',
+            name: t('analyticsDashboard'),
             included: subscription?.features?.analytics_dashboard || true,
-            description: 'Statistiques détaillées et rapports'
+            description: t('analyticsDashboardDesc')
         },
         {
             icon: Code,
-            name: 'Accès API',
+            name: t('apiAccess'),
             included: subscription?.features?.api_access || false,
-            description: 'Intégrez Tazkeer+ à vos applications'
+            description: t('apiAccessDesc')
         },
     ];
 
     const plans = [
         {
-            name: 'Gratuit',
+            name: t('free'),
             price: '0',
-            period: 'pour toujours',
+            period: t('forever'),
             features: ['100 rappels/mois', '10 messages en masse', 'Tableau de bord basique', 'Support email'],
             current: subscription?.plan_type === 'free',
         },
         {
-            name: 'Pro',
+            name: t('pro'),
             price: '99',
-            period: 'MAD/mois',
+            period: `MAD${t('perMonth')}`,
             features: ['Rappels illimités', 'Messages illimités', 'Tableau de bord avancé', 'Support prioritaire', 'Accès API'],
             current: subscription?.plan_type === 'pro',
             recommended: true,
         },
         {
-            name: 'Entreprise',
-            price: 'Sur mesure',
+            name: t('enterprise'),
+            price: t('custom'),
             period: '',
             features: ['Tout de Pro', 'Multi-utilisateurs', 'Formation dédiée', 'Intégration personnalisée', 'SLA garanti'],
             current: subscription?.plan_type === 'enterprise',
@@ -78,7 +81,7 @@ export default function SubscriptionPage() {
 
     return (
         <div className="min-h-screen">
-            <Header title="Abonnement" subtitle="Gérez votre abonnement et vos fonctionnalités" />
+            <Header title={t('title')} subtitle={t('subtitle')} />
 
             <div className="p-6 space-y-6">
                 {/* Current Subscription Status */}
@@ -91,25 +94,25 @@ export default function SubscriptionPage() {
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-3 mb-1">
-                                        <h2 className="text-2xl font-bold">Plan {subscription?.plan_type?.toUpperCase() || 'GRATUIT'}</h2>
+                                        <h2 className="text-2xl font-bold">{t('currentPlan')} {subscription?.plan_type?.toUpperCase() || 'FREE'}</h2>
                                         {subscription?.is_active && (
                                             <Badge variant="success" className="bg-white/20 text-white">
-                                                Actif
+                                                {t('active')}
                                             </Badge>
                                         )}
                                     </div>
                                     {subscription?.end_date && (
                                         <p className="text-white/80">
-                                            Expire le {formatDate(subscription.end_date)}
+                                            {t('expiresOn')} {formatDate(subscription.end_date)}
                                         </p>
                                     )}
                                 </div>
                             </div>
-                            <div className="text-right">
+                            <div className="text-end">
                                 {subscription?.days_remaining !== null && subscription?.days_remaining !== undefined && (
                                     <div className="flex items-center gap-2 text-white/80">
                                         <Clock className="w-5 h-5" />
-                                        <span className="text-lg font-semibold">{subscription.days_remaining} jours restants</span>
+                                        <span className="text-lg font-semibold">{subscription.days_remaining} {t('daysRemaining')}</span>
                                     </div>
                                 )}
                             </div>
@@ -120,7 +123,7 @@ export default function SubscriptionPage() {
                 {/* Features Grid */}
                 <Card>
                     <CardHeader>
-                        <h3 className="text-lg font-semibold text-gray-900">Fonctionnalités incluses</h3>
+                        <h3 className="text-lg font-semibold text-gray-900">{t('featuresIncluded')}</h3>
                     </CardHeader>
                     <CardContent>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -140,7 +143,7 @@ export default function SubscriptionPage() {
                                             {feature.included ? (
                                                 <Check className="w-4 h-4 text-emerald-600" />
                                             ) : (
-                                                <span className="text-xs text-gray-400">Non inclus</span>
+                                                <span className="text-xs text-gray-400">{t('notIncluded')}</span>
                                             )}
                                         </div>
                                         <p className="text-sm text-gray-500">{feature.description}</p>
@@ -158,7 +161,7 @@ export default function SubscriptionPage() {
                             <p className="text-3xl font-bold text-gray-900">
                                 {subscription?.features?.max_reminders || 100}
                             </p>
-                            <p className="text-sm text-gray-500">Rappels max/mois</p>
+                            <p className="text-sm text-gray-500">{t('maxReminders')}</p>
                         </CardContent>
                     </Card>
                     <Card>
@@ -166,20 +169,20 @@ export default function SubscriptionPage() {
                             <p className="text-3xl font-bold text-gray-900">
                                 {subscription?.features?.max_bulk_messages || 10}
                             </p>
-                            <p className="text-sm text-gray-500">Messages en masse/mois</p>
+                            <p className="text-sm text-gray-500">{t('maxBulkMessages')}</p>
                         </CardContent>
                     </Card>
                     <Card>
                         <CardContent className="py-6 text-center">
                             <p className="text-3xl font-bold text-emerald-600">∞</p>
-                            <p className="text-sm text-gray-500">Modèles de messages</p>
+                            <p className="text-sm text-gray-500">{t('messageTemplates')}</p>
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Plans */}
                 <div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-6">Choisir un plan</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-6">{t('choosePlan')}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {plans.map((plan) => (
                             <Card
@@ -187,9 +190,9 @@ export default function SubscriptionPage() {
                                 className={`relative ${plan.recommended ? 'border-2 border-emerald-500 shadow-lg' : ''}`}
                             >
                                 {plan.recommended && (
-                                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                                    <div className="absolute -top-3 start-1/2 -translate-x-1/2 rtl:translate-x-1/2">
                                         <Badge variant="success" className="bg-emerald-500 text-white px-3">
-                                            Recommandé
+                                            {t('recommended')}
                                         </Badge>
                                     </div>
                                 )}
@@ -197,7 +200,7 @@ export default function SubscriptionPage() {
                                     <h4 className="text-xl font-bold text-gray-900 mb-2">{plan.name}</h4>
                                     <div className="mb-6">
                                         <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-                                        {plan.period && <span className="text-gray-500 ml-1">{plan.period}</span>}
+                                        {plan.period && <span className="text-gray-500 ms-1">{plan.period}</span>}
                                     </div>
                                     <ul className="space-y-3 mb-6">
                                         {plan.features.map((feature) => (
@@ -212,7 +215,7 @@ export default function SubscriptionPage() {
                                         className="w-full"
                                         disabled={plan.current}
                                     >
-                                        {plan.current ? 'Plan actuel' : 'Choisir ce plan'}
+                                        {plan.current ? t('currentPlanBtn') : t('choosePlanBtn')}
                                     </Button>
                                 </CardContent>
                             </Card>

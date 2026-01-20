@@ -3,12 +3,45 @@
 :root {
   --background: #f9fafb;
   --foreground: #111827;
+  --font-inter: 'Inter', sans-serif;
+  --font-arabic: 'Noto Sans Arabic', sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', sans-serif;
+}
+
+/* Font families */
+.font-sans {
+  font-family: var(--font-inter);
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+/* RTL Support */
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] .ml-auto {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+[dir="rtl"] .mr-auto {
+  margin-right: 0;
+  margin-left: auto;
+}
+
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
 }
 
 /* Custom scrollbar */

@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { Bell, CheckCircle, XCircle, Ticket, Smartphone, Send } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { StatsCard } from '@/components/dashboard/StatsCard';
@@ -11,6 +12,8 @@ import { dashboardApi } from '@/lib/api';
 import type { DashboardStatsResponse, ReminderChartData } from '@/types';
 
 export default function DashboardPage() {
+    const t = useTranslations('dashboard');
+
     const { data: statsData, isLoading: statsLoading } = useQuery<DashboardStatsResponse>({
         queryKey: ['dashboard-stats'],
         queryFn: dashboardApi.getStats,
@@ -26,38 +29,38 @@ export default function DashboardPage() {
 
     return (
         <div className="min-h-screen">
-            <Header title="Tableau de bord" subtitle="Bienvenue sur votre tableau de bord Tazkeer+" />
+            <Header title={t('title')} subtitle={t('subtitle')} />
 
             <div className="p-6 space-y-6">
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <StatsCard
-                        title="Total Rappels"
+                        title={t('totalReminders')}
                         value={statsLoading ? '...' : stats?.total_reminders || 0}
                         icon={Bell}
                         color="emerald"
-                        subtitle="Tous les rappels"
+                        subtitle={t('allReminders')}
                     />
                     <StatsCard
-                        title="Rappels Actifs"
+                        title={t('activeReminders')}
                         value={statsLoading ? '...' : stats?.active_reminders || 0}
                         icon={CheckCircle}
                         color="blue"
-                        subtitle="En attente d'envoi"
+                        subtitle={t('pendingSend')}
                     />
                     <StatsCard
-                        title="Tickets Aujourd'hui"
+                        title={t('todayTickets')}
                         value={statsLoading ? '...' : stats?.today_tickets || 0}
                         icon={Ticket}
                         color="purple"
-                        subtitle="Rendez-vous du jour"
+                        subtitle={t('todayAppointments')}
                     />
                     <StatsCard
-                        title="Messages Envoyés"
+                        title={t('messagesSent')}
                         value={statsLoading ? '...' : stats?.messages_sent_today || 0}
                         icon={Send}
                         color="amber"
-                        subtitle="Aujourd'hui"
+                        subtitle={t('today')}
                     />
                 </div>
 
@@ -69,9 +72,9 @@ export default function DashboardPage() {
                                 <Smartphone className="w-7 h-7" />
                             </div>
                             <div>
-                                <h3 className="text-lg font-semibold">Statut WhatsApp</h3>
+                                <h3 className="text-lg font-semibold">{t('whatsappStatus')}</h3>
                                 <p className="text-white/80">
-                                    {stats?.whatsapp_connected ? 'Connecté et prêt à envoyer' : 'Non connecté'}
+                                    {stats?.whatsapp_connected ? t('connectedReady') : t('notConnected')}
                                 </p>
                             </div>
                         </div>
@@ -81,7 +84,7 @@ export default function DashboardPage() {
                                     }`}
                             />
                             <span className="font-medium">
-                                {stats?.whatsapp_connected ? 'Connecté' : 'Déconnecté'}
+                                {stats?.whatsapp_connected ? t('connected') : t('disconnected')}
                             </span>
                         </div>
                     </CardContent>
@@ -93,7 +96,7 @@ export default function DashboardPage() {
                     <Card className="lg:col-span-2">
                         <CardHeader>
                             <h3 className="text-lg font-semibold text-gray-900">
-                                Statistiques des Rappels (7 derniers jours)
+                                {t('statsLast7Days')}
                             </h3>
                         </CardHeader>
                         <CardContent>
@@ -105,7 +108,7 @@ export default function DashboardPage() {
                                 <ReminderBarChart data={chartData} />
                             ) : (
                                 <div className="h-[300px] flex items-center justify-center text-gray-500">
-                                    Aucune donnée disponible
+                                    {t('noActivities')}
                                 </div>
                             )}
                         </CardContent>
@@ -114,7 +117,7 @@ export default function DashboardPage() {
                     {/* Pie Chart */}
                     <Card>
                         <CardHeader>
-                            <h3 className="text-lg font-semibold text-gray-900">Répartition des Statuts</h3>
+                            <h3 className="text-lg font-semibold text-gray-900">{t('statusDistribution')}</h3>
                         </CardHeader>
                         <CardContent>
                             {statsLoading ? (
@@ -135,7 +138,7 @@ export default function DashboardPage() {
                 {/* Recent Activity */}
                 <Card>
                     <CardHeader>
-                        <h3 className="text-lg font-semibold text-gray-900">Activités Récentes</h3>
+                        <h3 className="text-lg font-semibold text-gray-900">{t('recentActivities')}</h3>
                     </CardHeader>
                     <CardContent>
                         {statsLoading ? (

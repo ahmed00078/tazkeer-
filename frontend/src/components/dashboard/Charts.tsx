@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
     BarChart,
     Bar,
@@ -24,11 +25,13 @@ interface ReminderChartProps {
 }
 
 export function ReminderBarChart({ data }: ReminderChartProps) {
+    const t = useTranslations('status');
+
     const chartData = data.labels.map((label, index) => ({
         name: label,
-        Complétés: data.completed[index],
-        'En attente': data.pending[index],
-        Échoués: data.failed[index],
+        [t('completed')]: data.completed[index],
+        [t('pending')]: data.pending[index],
+        [t('failed')]: data.failed[index],
     }));
 
     return (
@@ -45,9 +48,9 @@ export function ReminderBarChart({ data }: ReminderChartProps) {
                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                     }}
                 />
-                <Bar dataKey="Complétés" fill="#10b981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="En attente" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Échoués" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                <Bar dataKey={t('completed')} fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey={t('pending')} fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                <Bar dataKey={t('failed')} fill="#ef4444" radius={[4, 4, 0, 0]} />
             </BarChart>
         </ResponsiveContainer>
     );
@@ -60,20 +63,22 @@ interface StatusPieChartProps {
 }
 
 export function StatusPieChart({ completed, pending, failed }: StatusPieChartProps) {
+    const t = useTranslations('status');
+    const tDashboard = useTranslations('dashboard');
     const total = completed + pending + failed;
 
     if (total === 0) {
         return (
             <div className="flex items-center justify-center h-[300px] text-gray-500">
-                Aucune donnée disponible
+                {tDashboard('noActivities')}
             </div>
         );
     }
 
     const data = [
-        { name: 'Complétés', value: completed, color: '#10b981' },
-        { name: 'En attente', value: pending, color: '#f59e0b' },
-        { name: 'Échoués', value: failed, color: '#ef4444' },
+        { name: t('completed'), value: completed, color: '#10b981' },
+        { name: t('pending'), value: pending, color: '#f59e0b' },
+        { name: t('failed'), value: failed, color: '#ef4444' },
     ].filter((item) => item.value > 0);
 
     return (

@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, Send, Save } from 'lucide-react';
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
@@ -28,6 +29,8 @@ type ReminderFormData = z.infer<typeof reminderSchema>;
 
 export default function CreateReminderPage() {
     const router = useRouter();
+    const t = useTranslations('reminders');
+    const tCommon = useTranslations('common');
     const [sendImmediately, setSendImmediately] = useState(false);
 
     const { data: templates } = useQuery({
@@ -71,7 +74,7 @@ export default function CreateReminderPage() {
 
     return (
         <div className="min-h-screen">
-            <Header title="Nouveau Rappel" subtitle="Créez un nouveau rappel de paiement ou rendez-vous" />
+            <Header title={t('createReminder')} subtitle={t('subtitle')} />
 
             <div className="p-6">
                 <Link
@@ -79,7 +82,7 @@ export default function CreateReminderPage() {
                     className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
                 >
                     <ArrowLeft className="w-5 h-5" />
-                    Retour aux rappels
+                    {t('backToReminders')}
                 </Link>
 
                 <form onSubmit={handleSubmit(onSubmit)}>
@@ -87,20 +90,20 @@ export default function CreateReminderPage() {
                         {/* Main Form */}
                         <Card className="lg:col-span-2">
                             <CardHeader>
-                                <h2 className="text-lg font-semibold text-gray-900">Informations du Rappel</h2>
+                                <h2 className="text-lg font-semibold text-gray-900">{t('reminderInfo')}</h2>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Input
                                         {...register('appointment_date')}
                                         type="date"
-                                        label="Date du rendez-vous"
+                                        label={t('appointmentDate')}
                                         error={errors.appointment_date?.message}
                                     />
                                     <Input
                                         {...register('notify_before_days')}
                                         type="number"
-                                        label="Notifier X jours avant"
+                                        label={t('notifyBefore')}
                                         min={0}
                                         max={30}
                                         error={errors.notify_before_days?.message}
@@ -110,13 +113,13 @@ export default function CreateReminderPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <Input
                                         {...register('school_name')}
-                                        label="Nom de l'école"
+                                        label={t('schoolName')}
                                         placeholder="Ex: École Primaire ABC"
                                         error={errors.school_name?.message}
                                     />
                                     <Input
                                         {...register('student_name')}
-                                        label="Nom de l'étudiant"
+                                        label={t('studentName')}
                                         placeholder="Ex: Ahmed Mohammed"
                                         error={errors.student_name?.message}
                                     />
@@ -124,14 +127,14 @@ export default function CreateReminderPage() {
 
                                 <Input
                                     {...register('whatsapp_number')}
-                                    label="Numéro WhatsApp"
+                                    label={t('whatsappNumber')}
                                     placeholder="+212 6XX XXX XXX"
                                     error={errors.whatsapp_number?.message}
                                 />
 
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Message de rappel
+                                        {t('message')}
                                     </label>
                                     {templates?.items && templates.items.length > 0 && (
                                         <div className="mb-2">
@@ -139,7 +142,7 @@ export default function CreateReminderPage() {
                                                 onChange={(e) => applyTemplate(e.target.value)}
                                                 className="text-sm px-3 py-1.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                             >
-                                                <option value="">Utiliser un modèle...</option>
+                                                <option value="">{t('useTemplate')}</option>
                                                 {templates.items.map((t: { id: string; name: string }) => (
                                                     <option key={t.id} value={t.id}>
                                                         {t.name}
@@ -158,13 +161,13 @@ export default function CreateReminderPage() {
                                         <p className="mt-1 text-sm text-red-500">{errors.message.message}</p>
                                     )}
                                     <p className="mt-1 text-xs text-gray-500">
-                                        Variables disponibles : {'{name}'}, {'{school}'}, {'{date}'}
+                                        {t('variables')} : {'{name}'}, {'{school}'}, {'{date}'}
                                     </p>
                                 </div>
 
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Notes (optionnel)
+                                        {t('notesOptional')}
                                     </label>
                                     <textarea
                                         {...register('notes')}
@@ -181,7 +184,7 @@ export default function CreateReminderPage() {
                             {/* Preview */}
                             <Card>
                                 <CardHeader>
-                                    <h2 className="text-lg font-semibold text-gray-900">Aperçu du message</h2>
+                                    <h2 className="text-lg font-semibold text-gray-900">{t('preview')}</h2>
                                 </CardHeader>
                                 <CardContent>
                                     <div className="bg-emerald-50 rounded-xl p-4">
@@ -192,7 +195,7 @@ export default function CreateReminderPage() {
                                             <span className="text-sm font-medium text-gray-900">Tazkeer+</span>
                                         </div>
                                         <p className="text-sm text-gray-700 whitespace-pre-wrap">
-                                            {message || 'Votre message apparaîtra ici...'}
+                                            {message || t('previewPlaceholder')}
                                         </p>
                                     </div>
                                 </CardContent>
@@ -208,7 +211,7 @@ export default function CreateReminderPage() {
                                             onChange={(e) => setSendImmediately(e.target.checked)}
                                             className="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
                                         />
-                                        <span className="text-sm text-gray-700">Envoyer immédiatement</span>
+                                        <span className="text-sm text-gray-700">{t('sendImmediately')}</span>
                                     </label>
 
                                     <div className="flex flex-col gap-3">
@@ -219,18 +222,18 @@ export default function CreateReminderPage() {
                                         >
                                             {sendImmediately ? (
                                                 <>
-                                                    <Send className="w-5 h-5 mr-2" />
-                                                    Créer et Envoyer
+                                                    <Send className="w-5 h-5 me-2" />
+                                                    {t('createAndSend')}
                                                 </>
                                             ) : (
                                                 <>
-                                                    <Save className="w-5 h-5 mr-2" />
-                                                    Créer le Rappel
+                                                    <Save className="w-5 h-5 me-2" />
+                                                    {t('createReminder')}
                                                 </>
                                             )}
                                         </Button>
                                         <Button type="button" variant="outline" onClick={() => router.back()}>
-                                            Annuler
+                                            {tCommon('cancel')}
                                         </Button>
                                     </div>
                                 </CardContent>
